@@ -21,7 +21,7 @@ class SsoController extends Controller
             'iat'   => $now,
             'nbf'   => $now - 5,
             'exp'   => $exp,
-            'sub'   => (string) $user->id,
+            'sub'   => (string) $user->public_id,
 
             'email' => $user->email,
             'name'  => $user->name,
