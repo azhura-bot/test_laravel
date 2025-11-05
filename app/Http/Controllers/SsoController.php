@@ -12,35 +12,40 @@ class SsoController extends Controller
     public function issue(Request $req)
     {
         $user = $req->user();
-        $now  = time();
-        $exp  = $now + (int) env('JWT_TTL', 900);
+        $now = time();
+        $exp = $now + (int) env('JWT_TTL', 900);
 
         $claims = [
-            'iss'   => env('JWT_ISS', 'http://localhost:8000'),
-            'aud'   => env('JWT_AUD', 'http://localhost:3001'),
-            'iat'   => $now,
-            'nbf'   => $now - 5,
-            'exp'   => $exp,
-            'sub'   => (string) $user->public_id,
-
+            'iss' => env('JWT_ISS', 'http://localhost:8000'),
+            'aud' => env('JWT_AUD', 'http://localhost:3001'),
+            'iat' => $now,
+            'nbf' => $now - 5,
+            'exp' => $exp,
+            'sub' => (string) $user->id,
             'email' => $user->email,
-            'name'  => $user->name,
-            'role'  => $user->role ?? 'user',
+            'name' => $user->name,
+            'role' => $user->role ?? 'user',
         ];
 
-        $priv = file_get_contents(base_path(env('JWT_PRIVATE_KEY_PATH', 'storage/keys/jwtRS256.key')));
-        $jwt  = \Firebase\JWT\JWT::encode($claims, $priv, 'RS256');
+        $priv = file_get_contents(base_path(env('JWT_PRIVATE_KEY_PATH')));
+        $jwt = \Firebase\JWT\JWT::encode($claims, $priv, 'RS256');
 
-        // ✅ terima callback & redirect dari React
+        // mode JSON tetap sama jika diperlukan
+        if ($req->wantsJson()) {
+            return response()->json(['token' => $jwt, 'exp' => $exp]);
+        }
+
         $callback = $req->input('callback', 'http://localhost:3001/sso/callback');
         $redirect = $req->input('redirect', 'http://localhost:3000/dashboard');
 
+        // ⬇️ kirim key 'token', bukan 'jwt'
         return response()->view('post_token', [
             'callback' => $callback,
-            'token'    => $jwt,
-            'redirect' => $redirect,  // ← dikirim ke blade
+            'token' => $jwt,
+            'redirect' => $redirect,
         ]);
     }
+
 
     public function jwks()
     {
