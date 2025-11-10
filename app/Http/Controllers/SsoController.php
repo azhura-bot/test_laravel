@@ -37,6 +37,7 @@ class SsoController extends Controller
 
         $callback = $req->input('callback', 'http://localhost:3001/sso/callback');
         $redirect = $req->input('redirect', 'http://localhost:3000/dashboard');
+        \Log::info('[SSO] Issue callback: ' . $callback);
 
         // ⬇️ kirim key 'token', bukan 'jwt'
         return response()->view('post_token', [
@@ -55,10 +56,31 @@ class SsoController extends Controller
 
     public function logoutSso(Request $req)
     {
+        $user = $req->user();
+
+        // 🔹 1. Kalau user masih login, kirim notifikasi ke Express untuk hapus session Redis
+        if ($user) {
+            try {
+                $resp = Http::withOptions([
+                    'verify' => false,
+                    'timeout' => 3,
+                ])->post('http://localhost:3001/sso/logout', [
+                    'email' => $user->email,
+                ]);
+
+                \Log::info('Logout notify response: ' . $resp->status());
+            } catch (\Throwable $e) {
+                \Log::warning('Failed to notify Express logout: ' . $e->getMessage());
+            }
+
+        }
+
+        // 🔹 2. Logout dari Laravel dan hapus session
         Auth::logout();
         $req->session()->invalidate();
         $req->session()->regenerateToken();
 
+        // 🔹 3. Redirect user ke Express → Express hapus cookie `sid` dan redirect balik ke Laravel login
         return redirect('http://localhost:3001/sso/front-logout');
     }
 }
