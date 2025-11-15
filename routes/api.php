@@ -1,7 +1,7 @@
-<?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+
+// use Illuminate\Http\Request;
+// use Illuminate\Support\Facades\Auth;
 
 Route::post('/login-api', function (Request $request) {
     if (!Auth::attempt($request->only('email', 'password'))) {
@@ -18,6 +18,6 @@ Route::post('/login-api', function (Request $request) {
     ]);
 });
 
-Route::middleware('auth:api')->get('/user', function (Request $request) {
-    return $request->user();
-});
+//Route::middleware('auth:api')->get('/user', function (Request $request) {
+   // return $request->user();
+//});

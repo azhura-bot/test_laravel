@@ -2,55 +2,62 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
+    protected $table = 'data_pegawai_asli';
+    protected $primaryKey = 'id_pegawai';
+    public $timestamps = false; 
+
     protected $fillable = [
-        'name',
-        'email',
-        'password',
+        'nik','nama','tempat_lahir','tanggal_lahir','jenis_kelamin',
+        'nip','id_bidang','id_sub_bidang','id_golongan','id_eselon',
+        'id_eselon_uang_harian','id_eselon_penginapan',
+        'id_eselon_biaya_tiket_pesawat_luar_negeri','id_representasi',
+        'tingkat','pangkat_tmt','jabatan','posisi','posisi_2','ttd',
+        'jabatan_tmt','masa_kerja_thn','masa_kerja_bln','latihan_jabatan_nama',
+        'latihan_jabatan_tahun','pendidikan_nama','lulus','email',
+        'email_verified_at','no_telp','lulus_tingkat','usia','no_rekening',
+        'status','kategori_sppd','asistensi','status_verifikator','thumb',
+        'password','remember_token','last_password_change','is_login',
+        'role_pergeseran','role_bpjs','role_kkpd','role_tapd','cert_data'
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
+        'cert_data'
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    protected $casts = [
+        'tanggal_lahir' => 'date',
+        'email_verified_at' => 'datetime',
+        'last_password_change' => 'datetime',
+    ];
+
+    // RELASI ----------------------------------------------------
+
+    public function golongan()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->belongsTo(Golongan::class, 'id_golongan', 'id_golongan');
     }
 
-    protected static function booted() {
-    static::creating(function ($user) {
-        if (empty($user->public_id)) {
-            $user->public_id = (string) \Illuminate\Support\Str::uuid();
-        }
-    });
+    public function bidang()
+    {
+        return $this->belongsTo(Bidang::class, 'id_bidang', 'id_bidang');
+    }
+
+    public function subBidang()
+    {
+        return $this->belongsTo(SubBidang::class, 'id_sub_bidang', 'id_sub_bidang');
+    }
+    public function level()
+    {
+        return $this->belongsTo(Level::class, 'id_level', 'id_level');
+    }
 }
-}
+
